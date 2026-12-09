@@ -455,7 +455,7 @@ async function loadMany(files){
  files.forEach((f,k)=>{if(slot[k]>=0)return;let i=S.tiers.findIndex((t,j)=>!used.has(j)&&!t.bytes&&!t.fileName);if(i<0)i=S.tiers.findIndex((t,j)=>!used.has(j)&&!t.fileName);
   if(i<0){skipped.push(f.name);return}slot[k]=i;used.add(i)});
  for(let k=0;k<files.length;k++)if(slot[k]>=0)await loadFile(slot[k],files[k]);
- if(skipped.length){const m=$('#msg');m.className='msg';m.textContent=skipped.length+' quote'+(skipped.length>1?'s need':' needs')+' a column. Add one from the list, then drop '+(skipped.length>1?'them':'it')+' again.'}
+ if(skipped.length){const m=$('#msg');m.className='msg';m.textContent=skipped.length+' quote'+(skipped.length>1?'s need':' needs')+' a column. Add that option first, then drop '+(skipped.length>1?'them':'it')+' again.'}
 }
 
 /* ---------- building the PDF ---------- */
@@ -651,13 +651,12 @@ function clearQuote(){
  S.customer=S.custAddr=S.property=S.notes='';S.date=today();S.rec=-1;S.touched={};
  const pk=Object.keys(PRESETS).find(k=>isRowsOf(PRESETS[k]));
  S.policyType=pk==='Home'?'Homeowners':pk||'Auto';
- for(const t of S.tiers)Object.assign(t,{bytes:null,fileName:'',pages:0,items:null,lines:null,covPages:[],quoteKind:'',premium:'',term:'6-month',monthly:'',down:'',full:'',escrow:'',homePrem:'',homeTerm:'',homeMonthly:'',homeDown:'',homeFull:'',blurb:'',vals:{},auto:{}});
- ensureDefaultTiers();
+ S.tiers=DEF_TIERS.map(([n,c])=>mkTier(n,c));
  const op=$('#optPick');if(op)delete op.dataset.picked;
  savedCopy=false;
  savePrefs();
  if(IN_EXT){try{chrome.storage.local.set({'qob-quote':quoteSnapshot()})}catch(e){}}
- const m=$('#msg');m.className='msg';m.textContent='Quote cleared.';
+ const m=$('#msg');m.className='msg';m.textContent='Quote cleared. Gold, Silver, and Bronze are back.';
  renderAll();schedule();
 }
 function refreshQuote(){

@@ -12,7 +12,7 @@ Everything runs in the browser. Quote PDFs are never uploaded anywhere.
 3. Check the fields with a green edge. They were filled in from the quote text.
 4. Rename, add, remove or reorder options and coverage rows as needed. Pick a "Recommended" option if you want one.
 5. Click **Download PDF**. That file on your computer is the saved quote.
-6. Click **Refresh** to clear the quote and start the next one. Gold, Silver, and Bronze come back if they were removed. If you have not downloaded it yet, Refresh asks before it erases anything.
+6. Click **Refresh** to clear the quote and start the next one. The sheet goes back to Gold, Silver, and Bronze. If you have not downloaded it yet, Refresh asks before it erases anything.
 
 ## On a work computer
 
