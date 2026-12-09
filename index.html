@@ -182,7 +182,7 @@ const isRowsOf=p=>p.length===S.rows.length&&p.every((l,k)=>l===enc(S.rows[k]));
 const rowsArePreset=()=>{if(Object.values(PRESETS).some(isRowsOf))return true;let encs=S.rows.map(enc).filter(l=>!/^roadside membership$/i.test(l));encs=encs.filter((l,i)=>!(l==='## Extras'&&encs[i+1]==='Discounts'));return Object.values(PRESETS).some(p=>p.length===encs.length&&p.every((l,k)=>l===encs[k]))};
 const PRODUCERS=[
  {name:'Chandler Hill',phone:'(574) 465-1495',addr:'2039 E Ireland Rd, South Bend, IN 46614',office:'(574) 232-6945'},
- {name:'Alonso Contreras',phone:'(574) 406-0426',addr:'114 F. Clinton Street, Goshen, IN 46528',office:'(574) 534-5816'}
+ {name:'Alonso Contreras',phone:'(574) 406-0426',addr:'536 N Oak Dr, Plymouth, IN 46563',office:'(574) 936-7157'}
 ];
 const DEF_TIERS=[['Gold','#b8922e'],['Silver','#8e959d'],['Bronze','#9c5b2e']];
 const EXTRA_COLORS=['#2e6f8e','#5b4a8a','#2f7a55','#7a2f45'];
@@ -199,6 +199,7 @@ const S={
 };
 S.rows=mkRows(saved.rows&&saved.rows.length?saved.rows:PRESETS.Auto);
 const savePrefs=()=>{try{localStorage.setItem('qob-prefs3',JSON.stringify({agency:S.agency,agencyAddr:S.agencyAddr,logo:S.logo,producer:S.producer,phone:S.phone,agencyPhone:S.agencyPhone,email:S.email,disclaimer:S.disclaimer,tiers:S.tiers.map(t=>[t.name,t.color]),rows:S.rows.map(enc)}))}catch(e){}};
+{const mine=PRODUCERS.find(p=>p.name===S.producer);if(mine&&(S.agencyAddr!==mine.addr||S.agencyPhone!==mine.office||S.phone!==mine.phone)){S.phone=mine.phone;S.agencyAddr=mine.addr;S.agencyPhone=mine.office;savePrefs()}}
 
 /* ---------- editor ---------- */
 function renderTiers(){
