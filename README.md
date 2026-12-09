@@ -11,7 +11,8 @@ Everything runs in the browser. Quote PDFs are never uploaded anywhere.
    - A file whose name contains an option name (for example "gold") lands on that option. The rest fill open options in filename order. Drop a file on a card to place it yourself.
 3. Check the fields with a green edge. They were filled in from the quote text.
 4. Rename, add, remove or reorder options and coverage rows as needed. Pick a "Recommended" option if you want one.
-5. Click **Download PDF**.
+5. Click **Download PDF**. That file on your computer is the saved quote.
+6. Click **Refresh** to clear the quote and start the next one. If you have not downloaded it yet, Refresh asks before it erases anything.
 
 ## What it reads from Allstate proposals
 

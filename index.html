@@ -152,7 +152,7 @@ table.cov{border-collapse:collapse;width:100%;min-width:520px}
 <aside class="pv">
   <div class="pvbar">
     <span class="st" id="st">Preview</span>
-    <div class="tools"><button type="button" data-act="refresh">Refresh</button><button type="button" class="pri" id="dl" data-act="download">Download PDF</button></div>
+    <div class="tools"><button type="button" data-act="refresh" title="Clear this quote. A PDF you already downloaded stays on your computer.">Refresh</button><button type="button" class="pri" id="dl" data-act="download">Download PDF</button></div>
   </div>
   <div class="pages" id="pages"></div>
   <p class="msg" id="msg"></p>
@@ -543,6 +543,7 @@ async function loadFile(i,f){
   applyPresetFromQuotes(t);
   autofill(t,lines);
   const found=Object.keys(t.auto).length;
+  savedCopy=false;
   msg.textContent=found?`${f.name}: filled ${found} field${found>1?'s':''} for ${t.name}. Check them against the quote.`:`${f.name}: couldn't read figures from this quote, so type them in.`;
  }catch(e){msg.className='msg err';msg.textContent='Could not open '+f.name+'. Is it a PDF?'}
  renderAll();schedule();
@@ -727,7 +728,24 @@ async function build(){
 try{window.__qobBuild=build}catch(e){}
 
 /* ---------- preview + download ---------- */
-let last=null,tok=0,timer=null;
+let last=null,tok=0,timer=null,savedCopy=false;
+function quoteDirty(){
+ if([S.customer,S.custAddr,S.property,S.notes].some(v=>String(v||'').trim()))return true;
+ return S.tiers.some(t=>t.fileName||[t.premium,t.monthly,t.down,t.full,t.escrow,t.homePrem,t.homeMonthly,t.homeDown,t.homeFull,t.blurb].some(v=>String(v||'').trim())||Object.values(t.vals).some(v=>String(v||'').trim()));
+}
+function clearQuote(){
+ S.customer=S.custAddr=S.property=S.notes='';S.date=today();S.rec=-1;S.touched={};
+ const pk=Object.keys(PRESETS).find(k=>isRowsOf(PRESETS[k]));
+ S.policyType=pk==='Home'?'Homeowners':pk||'Auto';
+ for(const t of S.tiers)Object.assign(t,{bytes:null,fileName:'',pages:0,items:null,lines:null,covPages:[],quoteKind:'',premium:'',term:'6-month',monthly:'',down:'',full:'',escrow:'',homePrem:'',homeTerm:'',homeMonthly:'',homeDown:'',homeFull:'',blurb:'',vals:{},auto:{}});
+ savedCopy=false;
+ const m=$('#msg');m.className='msg';m.textContent='Quote cleared.';
+ renderAll();schedule();
+}
+function refreshQuote(){
+ if(quoteDirty()&&!savedCopy&&!confirm('This quote has not been saved to your computer. Clear it anyway?'))return;
+ clearQuote();
+}
 const schedule=()=>{clearTimeout(timer);$('#st').textContent='Updating…';timer=setTimeout(preview,450)};
 async function preview(){
  const my=++tok;
@@ -744,19 +762,19 @@ const fname=()=>((S.customer?S.customer.replace(/[^\w\s-]/g,'').trim()+' ':'')+'
 async function download(){
  const m=$('#msg');m.className='msg';
  if(!last){m.textContent='Still building, try again in a second.';return}
- if(!dlApi){const u=URL.createObjectURL(new Blob([last],{type:'application/pdf'}));const l=document.createElement('a');l.href=u;l.download=fname();document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);m.textContent='Saved '+fname()+'.';return}
- try{await dlApi.save({filename:fname(),data:new Blob([last],{type:'application/pdf'})});m.textContent='Saved '+fname()+'.'}
+ if(!dlApi){const u=URL.createObjectURL(new Blob([last],{type:'application/pdf'}));const l=document.createElement('a');l.href=u;l.download=fname();document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);savedCopy=true;m.textContent='Saved '+fname()+'.';return}
+ try{await dlApi.save({filename:fname(),data:new Blob([last],{type:'application/pdf'})});savedCopy=true;m.textContent='Saved '+fname()+'.'}
  catch(e){m.className=e&&e.code==='declined'?'msg':'msg err';m.textContent=e&&e.code==='declined'?'Download cancelled.':'Download did not go through ('+(e&&e.code||'error')+').'}
 }
 try{window.claude&&window.claude.use&&window.claude.use('downloads').then(d=>{dlApi=d;if(!d)$('#dl').title='Downloads unavailable in this view'}).catch(()=>{})}catch(e){}
 
 /* ---------- events ---------- */
 document.addEventListener('input',e=>{const el=e.target,d=el.dataset;
- if(d.k){S[d.k]=el.type==='checkbox'?el.checked:el.value;S.touched[d.k]=1;if(['agency','agencyAddr','agencyPhone','producer','phone','email','disclaimer'].includes(d.k))savePrefs()}
+ if(d.k){S[d.k]=el.type==='checkbox'?el.checked:el.value;S.touched[d.k]=1;if(['agency','agencyAddr','agencyPhone','producer','phone','email','disclaimer'].includes(d.k))savePrefs();else savedCopy=false}
  else if(d.tf){const t=S.tiers[+d.t];t[d.tf]=el.value;delete t.auto[d.tf];el.classList.remove('auto');
-  if(d.tf==='color')el.closest('.hd').style.background=el.value;if(d.tf==='name'||d.tf==='color'){savePrefs();if(d.tf==='name')renderCov()}}
+  if(d.tf==='color')el.closest('.hd').style.background=el.value;if(d.tf==='name'||d.tf==='color'){savePrefs();if(d.tf==='name')renderCov()}else savedCopy=false}
  else if(d.rl){const r=S.rows.find(r=>r.id===d.rl);r.label=el.value;savePrefs()}
- else if(d.rv){const t=S.tiers[+d.t];t.vals[d.rv]=el.value;delete t.auto[d.rv];el.classList.remove('auto')}
+ else if(d.rv){const t=S.tiers[+d.t];t.vals[d.rv]=el.value;delete t.auto[d.rv];el.classList.remove('auto');savedCopy=false}
  else return;schedule();});
 document.addEventListener('change',e=>{if(e.target.dataset.tf==='term')schedule()});
 let upTarget=0;const fileIn=document.createElement('input');fileIn.type='file';fileIn.accept='application/pdf';
@@ -769,7 +787,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='logoUp'){logoIn.click();return}
  if(a==='logoDel'){S.logo=''}
  if(a==='download'){download();return}
- if(a==='refresh'){schedule();return}
+ if(a==='refresh'){refreshQuote();return}
  if(a==='rec'){S.rec=S.rec===i?-1:i;renderAll();schedule();return}
  if(a==='clearFile'){Object.assign(S.tiers[i],{bytes:null,fileName:'',pages:0,items:null,lines:null,covPages:[],quoteKind:'',premium:'',term:'6-month',monthly:'',down:'',full:'',escrow:'',homePrem:'',homeTerm:'',homeMonthly:'',homeDown:'',homeFull:'',vals:{},auto:{}});applyPresetFromQuotes()}
  if(a==='addTier'){const k=S.tiers.length;S.tiers.push(mkTier('Option '+(k+1),k<3?DEF_TIERS[k][1]:EXTRA_COLORS[(k-3)%EXTRA_COLORS.length]))}
