@@ -88,8 +88,8 @@ function renderCov(){
 }
 function renderAll(){renderTiers();renderCov();{const lp=$('#logoPrev');if(lp){lp.src=S.logo||'';lp.hidden=!S.logo}}
  const pk=$('#producerPick');if(pk){if(pk.options.length!==PRODUCERS.length)pk.innerHTML=PRODUCERS.map(p=>`<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('');pk.value=PRODUCERS.some(p=>p.name===S.producer)?S.producer:PRODUCERS[0].name}
- const ct=$('#captureTier');if(ct){const prev=ct.value;ct.innerHTML=S.tiers.map((t,i)=>`<option value="${i}">${esc(t.name)}</option>`).join('');
-  const open=S.tiers.findIndex(t=>!t.fileName&&!String(t.premium||'').trim()&&!Object.values(t.vals).some(v=>String(v||'').trim()));
+ const open=S.tiers.findIndex(t=>!t.fileName&&!String(t.premium||'').trim()&&!Object.values(t.vals).some(v=>String(v||'').trim()));
+ for(const ct of document.querySelectorAll('#captureTier,#pasteTier')){const prev=ct.value;ct.innerHTML=S.tiers.map((t,i)=>`<option value="${i}">${esc(t.name)}</option>`).join('');
   ct.value=(prev!==''&&S.tiers[+prev])?prev:String(open<0?0:open)}
  for(const el of document.querySelectorAll('[data-k]')){const k=el.dataset.k;if(el.type==='checkbox')el.checked=!!S[k];else el.value=S[k]}}
 function applyProducer(name){const p=PRODUCERS.find(x=>x.name===name);if(!p)return;S.producer=p.name;S.phone=p.phone;S.agencyAddr=p.addr;S.agencyPhone=p.office;S.email='';savePrefs();renderAll();schedule()}
@@ -411,8 +411,9 @@ async function fillFromText(i,lines,name){
  if(who&&!S.touched.customer)S.customer=who;
  savedCopy=false;
  const found=Object.keys(t.auto).length;
+ const where=name==='Pasted quote'?'what you pasted':'this tab';
  msg.className='msg';
- msg.textContent=found?`Filled ${found} field${found>1?'s':''} on ${t.name} from this tab. Check them against the quote.`:'Could not read figures from this tab, so type them in.';
+ msg.textContent=found?`Filled ${found} field${found>1?'s':''} on ${t.name} from ${where}. Check them against the quote.`:'Could not read figures from that text, so type them in.';
  renderAll();schedule();
 }
 async function captureTab(){
@@ -426,6 +427,14 @@ async function captureTab(){
   else await fillFromText(i,pack.lines||[],pack.name||'This tab');
  }catch(e){msg.className='msg err';msg.textContent='Could not read the open tab. '+(e&&e.message||'')}
  finally{if(btn)btn.disabled=false}
+}
+function usePaste(){
+ const raw=($('#pasteBox')&&$('#pasteBox').value||'').replace(/\t+/g,' ').trim();
+ const lines=raw.split(/\n+/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean);
+ const msg=$('#msg');
+ if(!lines.length){msg.className='msg err';msg.textContent='Copy the quote first, then paste it here.';return}
+ fillFromText(+$('#pasteTier').value||0,lines,'Pasted quote');
+ $('#pasteBox').value='';
 }
 async function loadMany(files){
  files=[...files].filter(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)).sort((a,b)=>{const k=f=>f.name.replace(/^[0-9a-f]{8}-/i,'');return k(a).localeCompare(k(b),undefined,{numeric:true})});
@@ -714,6 +723,7 @@ async function boot(){
   try{const got=await chrome.storage.local.get('qob-quote');restoreQuote(got['qob-quote'])}catch(e){}
   const btn=$('#captureBtn');if(btn)btn.onclick=captureTab;
  }
+ const pasteBtn=$('#pasteBtn');if(pasteBtn)pasteBtn.onclick=usePaste;
  renderAll();preview();
 }
 boot();

@@ -7,24 +7,20 @@ Everything runs in the browser. Quote PDFs are never uploaded anywhere.
 ## Use it
 
 1. Open the site, or open `index.html` in Chrome, Edge or Safari. The PDF libraries are included, so the page works offline.
-2. Drop the quote PDFs on the drop zone, or drop a single file on a specific option card.
+2. Drop the quote PDFs on the drop zone, or copy the quote on the quoting screen and paste it into **Use this paste**. Pick Gold, Silver, or Bronze first. A work computer does not need an install.
    - A file whose name contains an option name (for example "gold") lands on that option. The rest fill open options in filename order. Drop a file on a card to place it yourself.
 3. Check the fields with a green edge. They were filled in from the quote text.
 4. Rename, add, remove or reorder options and coverage rows as needed. Pick a "Recommended" option if you want one.
 5. Click **Download PDF**. That file on your computer is the saved quote.
 6. Click **Refresh** to clear the quote and start the next one. If you have not downloaded it yet, Refresh asks before it erases anything.
 
+## On a work computer
+
+Use the website. Copy the quote from the quoting screen, paste it, and choose the column. Or drop the downloaded proposal PDF. A managed browser will not allow Developer mode, so the extension cannot be installed there.
+
 ## Chrome extension
 
-The website stays as it is. The extension is the same form in a side panel, with a **Capture this tab** button for a quote that is already open in the browser.
-
-1. Open `chrome://extensions`, turn on Developer mode, and choose **Load unpacked**. Select this folder.
-2. Click the extension icon. The side panel opens beside the quoting page.
-3. Finish one option on that page. In the panel, pick Gold, Silver, or Bronze and click **Capture this tab**.
-4. Change the quote, pick the next column, and capture again.
-5. Dropping a proposal PDF still works, and that path reads the Allstate proposal the same way the website does.
-
-Capture reads the tab you are looking at and keeps the result in the extension on that computer. Nothing is uploaded. On the website, Refresh still clears a quote that has not been downloaded. In the extension, the quote you captured stays until you Refresh it.
+On a computer where Chrome lets you install an unpacked extension, the same form can sit in a side panel and read the open tab. Load this folder from `chrome://extensions` with Developer mode on. That is not available on a managed Allstate device.
 
 ## What it reads from Allstate proposals
 

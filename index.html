@@ -75,7 +75,9 @@ details[open] summary{margin-bottom:12px}
 .key{font-size:13px;color:var(--mut);margin:10px 0 0}
 .key i{display:inline-block;width:10px;height:10px;background:#2f9e6b;border-radius:2px;margin-right:6px;vertical-align:-1px}
 #captureBar{display:none;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--well)}
-#captureBar p{margin:0;flex:1 1 220px;font-size:14px;color:var(--mut)}
+#captureBar p,.paste p{margin:0;flex:1 1 220px;font-size:14px;color:var(--mut)}
+.paste{display:grid;gap:8px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--well)}
+.paste textarea{min-height:88px}
 body.ext .wrap{grid-template-columns:minmax(0,1fr);padding:8px 10px 28px}
 body.ext .top{padding:12px 10px 4px}
 body.ext .top h1{font-size:22px}
@@ -89,6 +91,15 @@ body.ext #captureBar{display:flex}
     <h2>1. Quotes and options <small>no renaming needed: drop a file on any card to put it there</small></h2>
     <div class="drop" id="drop"><b>Drop quote PDFs here</b><span>or <button type="button" id="pick">choose files</button></span>
       <input type="file" id="multi" accept="application/pdf" multiple hidden></div>
+    <div class="paste">
+      <p>On the quoting screen, select the quote and copy it, then paste it here. No install. Change the quote and paste the next column.</p>
+      <textarea id="pasteBox" placeholder="Paste the quote here" aria-label="Pasted quote"></textarea>
+      <div class="tools">
+        <label class="f" style="flex-direction:row;align-items:center;gap:8px">Put it on
+          <select id="pasteTier" style="width:auto" aria-label="Option to fill from the paste"></select></label>
+        <button type="button" class="pri" id="pasteBtn">Use this paste</button>
+      </div>
+    </div>
     <div id="captureBar">
       <p>Finish the option on the quoting screen, then capture it. Change the quote and capture the next column.</p>
       <label class="f" style="flex-direction:row;align-items:center;gap:8px">Put it on
