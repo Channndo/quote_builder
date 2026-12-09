@@ -18,7 +18,7 @@ Everything runs in the browser. Quote PDFs are never uploaded anywhere.
 - Customer name, mailing address, insured property (or vehicles), proposal date
 - Total premium, pay in full, escrow, monthly payment, down payment
 - Every coverage limit and deductible, wind/hail and all-perils deductibles (with % of dwelling), discounts, roadside pricing
-- Auto and homeowners layouts; the coverage rows switch to match the quote type
+- Auto, homeowners, and bundled auto + home proposals, including roadside. A bundle stays one option: auto and home premiums on the same comparison, still one page.
 
 ## The PDF it makes
 

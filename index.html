@@ -169,7 +169,7 @@ const PRESETS={
  'Auto':['## Liability','Bodily Injury Liability','Property Damage Liability','Medical Payments','Uninsured Motorists Bodily Injury','Uninsured Motorists Property Damage','## Your vehicle','Collision','Comprehensive','Transportation Expense','Personal Effects','Custom Equipment','Replacement Protection','## Extras','Roadside Membership','Discounts'],
  'Home':['## Property protection','Dwelling Protection','Other Structures','Personal Property Protection','Personal Property Reimbursement','Additional Living Expense','## Liability','Family Liability','Personal injury liability protection','Guest Medical','## Additional protection','Water Backup','Service lines','Building Codes','Claim Forgiveness','Enhanced Personal Property Protection','## Deductibles','All Perils Deductible','Wind/Hail Deductible','Discounts'],
  'Renters':['## Coverage','Personal Property Protection','Additional Living Expense','Family Liability','Guest Medical','## Deductibles','Deductible','Discounts'],
- 'Auto + Home':['## Auto','Bodily Injury Liability','Property Damage Liability','Uninsured Motorists Bodily Injury','Collision','Comprehensive','## Home','Dwelling Protection','Personal Property Protection','Family Liability','All Perils Deductible','Wind/Hail Deductible','Discounts']
+ 'Auto + Home':['## Auto','Bodily Injury Liability','Property Damage Liability','Medical Payments','Uninsured Motorists Bodily Injury','Collision','Comprehensive','Roadside Membership','## Home','Dwelling Protection','Personal Property Protection','Family Liability','All Perils Deductible','Wind/Hail Deductible','Discounts']
 };
 const mkRows=a=>a.map(l=>/^## /.test(l)?{id:uid(),label:l.slice(3),sec:true}:{id:uid(),label:l});
 const enc=r=>(r.sec?'## ':'')+r.label;
@@ -180,7 +180,7 @@ const DEF_LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPYAAACSCAYAAAB2dz
 const DISC='This summary compares quoted options for your convenience. It is not a policy or a binder of coverage. Premiums are estimates based on the information provided and may change at final underwriting. See the original quotes and your policy documents for complete terms, conditions and exclusions.';
 
 let saved={};try{saved=JSON.parse(localStorage.getItem('qob-prefs3')||'{}')}catch(e){}
-const mkTier=(name,color)=>({id:uid(),name,color,bytes:null,fileName:'',pages:0,premium:'',term:'6-month',monthly:'',down:'',full:'',escrow:'',blurb:'',covPages:[],vals:{},auto:{}});
+const mkTier=(name,color)=>({id:uid(),name,color,bytes:null,fileName:'',pages:0,premium:'',term:'6-month',monthly:'',down:'',full:'',escrow:'',homePrem:'',homeTerm:'',homeMonthly:'',homeDown:'',homeFull:'',blurb:'',covPages:[],vals:{},auto:{}});
 const S={
  agency:saved.agency||'Tim Doud Agency',agencyAddr:saved.agencyAddr??'2039 E Ireland Rd, South Bend, IN 46614',agencyPhone:saved.agencyPhone??'(574) 232-6945',property:'',logo:saved.logo??DEF_LOGO,custAddr:'',producer:saved.producer??'Chandler Hill',phone:saved.phone??'(574) 465-1495',email:saved.email??'',disclaimer:saved.disclaimer||DISC,
  customer:'',policyType:'Auto',date:today(),title:'Your Coverage Options',notes:'',attachMode:'cov',rec:-1,
@@ -212,6 +212,15 @@ function renderTiers(){
     <label class="f">Down payment<input class="${t.auto.down?'auto':''}" value="${esc(t.down)}" data-tf="down" data-t="${i}" placeholder="$0.00"></label>
    </div>
    <label class="f">Escrow (optional)<input class="${t.auto.escrow?'auto':''}" value="${esc(t.escrow)}" data-tf="escrow" data-t="${i}" placeholder="$0.00"></label>
+   ${(t.homePrem||t.homeMonthly||t.homeDown||t.homeFull)?`<div class="row2">
+    <label class="f">Home premium<input class="${t.auto.homePrem?'auto':''}" value="${esc(t.homePrem)}" data-tf="homePrem" data-t="${i}" placeholder="$0.00"></label>
+    <label class="f">Home term<input class="${t.auto.homeTerm?'auto':''}" value="${esc(t.homeTerm)}" data-tf="homeTerm" data-t="${i}" placeholder="12-month"></label>
+   </div>
+   <div class="row2">
+    <label class="f">Home monthly<input class="${t.auto.homeMonthly?'auto':''}" value="${esc(t.homeMonthly)}" data-tf="homeMonthly" data-t="${i}" placeholder="$0.00"></label>
+    <label class="f">Home down<input class="${t.auto.homeDown?'auto':''}" value="${esc(t.homeDown)}" data-tf="homeDown" data-t="${i}" placeholder="$0.00"></label>
+   </div>
+   <label class="f">Home pay in full<input class="${t.auto.homeFull?'auto':''}" value="${esc(t.homeFull)}" data-tf="homeFull" data-t="${i}" placeholder="$0.00"></label>`:''}
    <label class="f">Highlights (optional)<input value="${esc(t.blurb)}" data-tf="blurb" data-t="${i}" placeholder="Best protection for your assets"></label>
    <div class="tools">
     <label class="rec"><input type="radio" name="rec" data-act="rec" data-t="${i}"${S.rec===i?' checked':''}> Recommend</label>
@@ -261,26 +270,34 @@ function moneyTokens(items){
 const kfmt=s=>String(s).replace(/\$([\d,]+)(\.\d\d)?(?![\d,])/g,(m,a,c)=>{const n=+a.replace(/,/g,'');if(c&&c!=='.00')return m;if(n>=1e6&&n%1e4===0)return '$'+(+(n/1e6).toFixed(2))+'M';if(n>=1000&&n%1000===0)return '$'+n/1000+'K';return '$'+n.toLocaleString('en-US')});
 function cleanLimit(s){return kfmt(s.replace(/\s*(each person\s*\/\s*each accident|each person|each accident|each occurrence|per occurrence|per person|per accident)\s*/ig,' ').replace(/Not selected\/Not applicable/i,'Not selected').replace(/Replacement Cost Value/i,'Replacement cost').replace(/Actual Cash Value/i,'Actual cash value').replace(/\s*up to (\d+) months/i,' / $1 mo').replace(/\s+/g,' ').trim())}
 function parseAllstate(pages){
- const R={cov:{},discounts:[],covPages:[],vehicles:[],kind:''};
+ const R={cov:{},discounts:[],covPages:[],vehicles:[],kind:'',hasAuto:false,hasHome:false,autoPay:{},homePay:{}};
  pages.forEach((items,pi)=>{
   const find=re=>items.find(o=>re.test(o.s));
   const below=(it,dx=12)=>items.filter(o=>near(o.x,it.x,dx)&&o.y<it.y).sort((a,b)=>b.y-a.y);
+  const pageKind=items.some(o=>/^HOMEOWNERS COVERAGE$/i.test(o.s))?'home':items.some(o=>/^(AUTO|POLICY) COVERAGE$/i.test(o.s))?'auto':'';
   const pf=find(/^PREPARED FOR:?$/i);if(pf&&!R.customer){const b=below(pf);if(b[0]){R.customer=b[0].s;R.address=b.slice(1,3).filter(o=>b[0].y-o.y<45).map(o=>o.s.replace(/,\s*$/,''))}}
   const pb=find(/^PREPARED BY:?$/i);if(pb&&!R.agent){const b=below(pb,15);R.agent=b[0]&&b[0].s;for(const o of b.slice(1,5)){if(/@/.test(o.s))R.email=o.s;else if(/\d{3}.\d{3}.\d{4}/.test(o.s))R.phone=o.s}}
   const ch=find(/^(Homeowners|Renters|Condo\w*|Landlord\w*|Manufactured\w*) coverage$/i);if(ch&&!R.property){const b=below(ch,4);if(b[0]&&ch.y-b[0].y<25)R.property=b[0].s}
   const pd=find(/^Proposal Date:?$/i);if(pd&&!R.date){const d=items.filter(o=>near(o.y,pd.y,2)&&o.x>pd.x).sort((a,b)=>a.x-b.x)[0];if(d)R.date=d.s}
-  // payment options
-  const rs=find(/^Roadside Membership$/i);
+  // payment options. Auto, home, and roadside each have their own heading above the amounts.
+  const payHeads=items.filter(o=>/^(Auto Coverage|Homeowners Coverage|Roadside Membership)$/.test(o.s));
+  const bucket=t=>{const h=payHeads.filter(o=>o.y>t.y&&o.y-t.y<100).sort((a,b)=>a.y-b.y)[0];return !h?'':/Roadside/i.test(h.s)?'road':/Home/i.test(h.s)?'home':'auto'};
+  const termOf=u=>{const m=String(u||'').match(/(\d+)\s*month/i);if(m)return m[1]+'-month';return /year/i.test(u||'')?'12-month':''};
   for(const t of moneyTokens(items)){
-   const road=rs&&t.y<rs.y&&rs.y-t.y<60;
-   if(road){if(/month/i.test(t.unit))R.roadMo=t.v;else if(/year/i.test(t.unit))R.roadYr=t.v;continue}
-   if(t.label==='Down Payment'&&!R.down)R.down=t.v;
-   else if(t.label==='Monthly Pay'&&!R.monthly)R.monthly=t.v;
-   else if(t.label==='Escrow Pay'&&!R.escrow)R.escrow=t.v;
-   else if(t.label==='Full Pay'&&!R.full){R.full=t.v;const m=t.unit.match(/(\d+)\s*month/i);if(m)R.fullTerm=m[1]+'-month'}
+   const b=bucket(t),P=b==='home'?R.homePay:b==='auto'?R.autoPay:null;
+   if(b==='road'){if(/month/i.test(t.unit))R.roadMo=t.v;else R.roadYr=t.v;continue}
+   if(!P)continue;
+   if(t.label==='Down Payment')P.down=P.down||t.v;
+   else if(t.label==='Monthly Pay')P.monthly=P.monthly||t.v;
+   else if(t.label==='Escrow Pay')P.escrow=P.escrow||t.v;
+   else if(t.label==='Full Pay'){P.full=P.full||t.v;const tm=termOf(t.unit);if(tm)P.term=P.term||tm}
   }
   const tp=find(/\d+-Month Premium/i);
-  if(tp&&!R.total){const m=items.filter(o=>/^\$[\d,]+\.\d\d$/.test(o.s)&&o.x>tp.x&&near(o.y,tp.y,14)).sort((a,b)=>a.x-b.x)[0];if(m){R.total=m.s;R.totalTerm=tp.s.match(/(\d+)-Month/i)[1]+'-month'}}
+  if(tp){const m=items.filter(o=>/^\$[\d,]+\.\d\d$/.test(o.s)&&o.x>tp.x&&near(o.y,tp.y,14)).sort((a,b)=>a.x-b.x)[0];
+   if(m){const term=tp.s.match(/(\d+)-Month/i)[1]+'-month';
+    if(pageKind==='home'){R.homeTotal=R.homeTotal||m.s;R.homeTerm=R.homeTerm||term}
+    else if(pageKind==='auto'){R.autoTotal=R.autoTotal||m.s;R.autoTerm=R.autoTerm||term}
+    else if(!R.total){R.total=m.s;R.totalTerm=term}}}
   if(find(/^Discounts Applied$/i)){
    const hd=find(/DISCOUNTS/);const ys=[...new Set(items.filter(o=>hd&&o.y<hd.y-12).map(o=>Math.round(o.y)))].sort((a,b)=>b-a);
    for(const y of ys){const row=items.filter(o=>near(o.y,y,1.5)).sort((a,b)=>a.x-b.x);if(row.length<2)continue;const last=row[row.length-1];
@@ -293,7 +310,7 @@ function parseAllstate(pages){
    const ded=items.find(o=>/^DEDUCTIBLE$/i.test(o.s)&&near(o.y,h.y,2)),pr=items.find(o=>/^PREMIUM$/i.test(o.s)&&near(o.y,h.y,2));
    const name0=items.find(o=>o.x<h.x&&near(o.y,h.y,2));
    const vehLevel=name0&&/^AUTO COVERAGE$/i.test(name0.s);
-   if(name0&&!R.kind){const k=name0.s;R.kind=/HOMEOWNERS/i.test(k)?'Home':/RENTERS/i.test(k)?'Renters':/CONDO/i.test(k)?'Condo':/AUTO|POLICY/i.test(k)?'Auto':''}
+   if(name0){const k=name0.s;if(/HOMEOWNERS|RENTERS|CONDO/i.test(k))R.hasHome=true;if(/AUTO|POLICY/i.test(k))R.hasAuto=true;if(!R.kind)R.kind=/HOMEOWNERS/i.test(k)?'Home':/RENTERS/i.test(k)?'Renters':/CONDO/i.test(k)?'Condo':/AUTO|POLICY/i.test(k)?'Auto':''}
    let veh='All vehicles';if(vehLevel){const v=items.filter(o=>/^\d{4}\s+\S/.test(o.s)&&o.y>h.y&&o.y-h.y<80).sort((a,b)=>a.y-b.y)[0];if(v){veh=v.s;if(!R.vehicles.includes(veh))R.vehicles.push(veh)}}
    const pX=pr?pr.x-8:h.x+280,dX=ded?ded.x-6:pX;
    const ys=[...new Set(items.filter(o=>o.y<h.y-2).map(o=>Math.round(o.y)))].sort((a,b)=>b-a);
@@ -317,39 +334,63 @@ function parseAllstate(pages){
    }
   }
  });
- R.discounts=[...new Set(R.discounts)].sort();R.ok=Object.keys(R.cov).length>2;
+ R.discounts=[...new Set(R.discounts)].sort();
+ if(R.autoTotal||R.autoPay.full||R.autoPay.monthly)R.hasAuto=true;
+ if(R.homeTotal||R.homePay.full||R.homePay.monthly)R.hasHome=true;
+ if(!R.total){R.total=R.autoTotal||R.homeTotal;R.totalTerm=R.autoTerm||R.homeTerm}
+ R.down=R.autoPay.down||R.homePay.down;R.monthly=R.autoPay.monthly||R.homePay.monthly;R.full=R.autoPay.full||R.homePay.full;R.escrow=R.homePay.escrow||R.autoPay.escrow;R.fullTerm=R.autoPay.term||R.homePay.term;
+ R.ok=Object.keys(R.cov).length>2;
  const dw=R.cov['Dwelling Protection']||R.cov['Dwelling'];if(dw){const m=dw[0].lim.match(/\$([\d,]+)/);if(m)R.dwelling=+m[1].replace(/,/g,'')}
  return R;
 }
 function covValue(R,label){
  if(/^discounts?$/i.test(label.trim()))return R.discounts.length?R.discounts.join(', '):'';
- if(/roadside/i.test(label)&&(R.roadYr||R.roadMo))return [R.roadYr&&R.roadYr.replace(/\.00$/,'')+'/yr',R.roadMo&&R.roadMo+'/mo'].filter(Boolean).join(' or ');
+ if(/roadside/i.test(label)&&(R.roadYr||R.roadMo)){const bare=s=>String(s).replace(/\.00$/,'');return [R.roadYr&&bare(R.roadYr)+'/yr',R.roadMo&&bare(R.roadMo)+'/mo'].filter(Boolean).join(' or ')}
  const names=Object.keys(R.cov),LL=label.toLowerCase().trim(),L=LL.replace(/\s*deductible\s*/,' ').trim();
  let key=names.find(n=>n.toLowerCase()===LL)||(L&&names.find(n=>n.toLowerCase()===L||n.toLowerCase().replace(/ deductible$/,'')===L))||(L&&names.find(n=>L.includes(n.toLowerCase())||n.toLowerCase().includes(L)));
  if(!key)for(const [a,b] of ROW_KNOWN)if(a.test(label)){key=names.find(n=>b.test(n));break}
- if(!key)return R.ok?'Not included':'';
+ if(!key)return '';
  const wantDed=/deductible/i.test(label)||/ deductible$/i.test(key);
  const pct=v=>{const n=+String(v).replace(/[$,]/g,'');if(!R.dwelling||!n||!/wind|hurricane|hail|all perils/i.test(key))return '';const p=n/R.dwelling*100;return Math.abs(p-Math.round(p*10)/10)<.01?' ('+(Math.round(p*10)/10)+'%)':''};
- const vals=R.cov[key].map(c=>{const lim=cleanLimit(c.lim),d=kfmt(c.ded);
-  if(wantDed)return (d||lim)+(d?pct(c.ded):'');
-  if(/actual cash value/i.test(lim)&&d)return d+' deductible';
-  return d?(lim?lim+', '+d+' deductible':d+' deductible'):lim;});
- const uniq=[...new Set(vals)];return uniq.join(' / ');
+ const parts=R.cov[key].map(c=>{const lim=cleanLimit(c.lim),d=kfmt(c.ded);
+  let v=wantDed?(d||lim)+(d?pct(c.ded):''):(/actual cash value/i.test(lim)&&d)?d+' deductible':d?(lim?lim+', '+d+' deductible':d+' deductible'):lim;
+  if(/not selected|not applicable/i.test(v))v='';
+  return {veh:c.veh,v};}).filter(p=>p.v);
+ if(!parts.length)return '';
+ const uniq=[...new Set(parts.map(p=>p.v))];
+ const named=parts.filter(p=>p.veh&&p.veh!=='All vehicles');
+ if(uniq.length===1){if(named.length===1&&R.vehicles.length>1)return uniq[0]+' · '+shortVeh(named[0].veh);return uniq[0]}
+ return parts.map(p=>((p.veh&&p.veh!=='All vehicles')?shortVeh(p.veh)+' ':'')+p.v).join(' · ');
 }
 /* PARSER-END */
 const tcase=s=>s.split(/\s+/).map((w,i,a)=>/\d/.test(w)||/^(N|S|E|W|NE|NW|SE|SW|PO)$/.test(w)||(/^[A-Z]{2}$/.test(w)&&/^\d{5}/.test(a[i+1]||''))?w:w.charAt(0)+w.slice(1).toLowerCase()).join(' ');
+const shortVeh=s=>{const w=String(s||'').replace(/,/g,'').split(/\s+/).filter(Boolean);return /^\d{4}$/.test(w[0])&&w[1]?tcase(w[0]+' '+w[1]):tcase(s)};
 const longDate=s=>{const m=String(s||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?new Date(+m[3],m[1]-1,+m[2]).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):s};
 function autofillAllstate(t,items){
  const R=parseAllstate(items);if(!R.ok&&!R.total)return false;
  t.auto={};t.covPages=R.covPages;
+ t.homePrem=t.homeTerm=t.homeMonthly=t.homeDown=t.homeFull='';
  const set=(k,v)=>{if(v){t[k]=v;t.auto[k]=1}};
- set('premium',R.total||R.full);t.term=R.totalTerm||R.fullTerm||'6-month';
- set('full',R.total?R.full:'');set('monthly',R.monthly);set('down',R.down);set('escrow',R.escrow);
+ const ap=R.autoPay||{},hp=R.homePay||{},both=R.hasAuto&&R.hasHome;
+ if(both){
+  set('premium',R.autoTotal||ap.full);t.term=R.autoTerm||ap.term||'6-month';
+  set('full',R.autoTotal||R.total?ap.full:'');set('monthly',ap.monthly);set('down',ap.down);
+  set('homePrem',R.homeTotal||hp.full);if(R.homeTerm||hp.term){t.homeTerm=R.homeTerm||hp.term;t.auto.homeTerm=1}
+  set('homeMonthly',hp.monthly);set('homeDown',hp.down);set('homeFull',(R.homeTotal||R.homeTerm)?hp.full:'');set('escrow',hp.escrow);
+ }else if(R.hasHome){
+  set('premium',R.homeTotal||hp.full||R.total);t.term=R.homeTerm||hp.term||R.totalTerm||'12-month';
+  set('full',R.homeTotal?hp.full:'');set('monthly',hp.monthly);set('down',hp.down);set('escrow',hp.escrow);
+ }else{
+  set('premium',R.autoTotal||ap.full||R.total||R.full);t.term=R.autoTerm||ap.term||R.totalTerm||R.fullTerm||'6-month';
+  set('full',(R.autoTotal||R.total)?(ap.full||R.full):'');set('monthly',ap.monthly||R.monthly);set('down',ap.down||R.down);set('escrow',ap.escrow||hp.escrow||R.escrow);
+ }
    for(const r of S.rows){if(r.sec)continue;const v=covValue(R,r.label);if(v){t.vals[r.id]=v;t.auto[r.id]=1}else delete t.vals[r.id]}
  const put=(k,v)=>{if(v&&!S.touched[k])S[k]=v};
  put('customer',R.customer);
  if(R.address&&R.address.length)put('custAddr',R.address.map(tcase).join('\n'));
- const prop=R.property?R.property.split(/,\s*/).map(tcase).join(', ').replace(/^(.*?), (.*)$/,'$1\n$2'):(R.vehicles||[]).map(tcase).join('\n');
+ const vehLine=(R.vehicles||[]).map(shortVeh).join(' · ');
+ let prop=R.property?R.property.split(/,\s*/).map(tcase).join(', ').replace(/^(.*?), (.*)$/,'$1\n$2'):'';
+ if(vehLine)prop=prop?prop+'\n'+vehLine:vehLine;
  put('property',prop);
  put('date',longDate(R.date));
  return true;
@@ -380,11 +421,11 @@ async function loadFile(i,f){
  const msg=$('#msg');msg.className='msg';msg.textContent='Reading '+f.name+'…';
  try{const bytes=new Uint8Array(await f.arrayBuffer());const t=S.tiers[i];const {lines,items,pages}=await readLines(bytes);
   t.bytes=bytes;t.fileName=f.name;t.pages=pages;t.lines=lines;t.items=items;
-  const kind=parseAllstate(items).kind,pk={Home:'Home',Condo:'Home',Renters:'Renters',Auto:'Auto'}[kind],want=PRESETS[pk];
+  const parsed=parseAllstate(items),kind=parsed.kind,pk=parsed.hasAuto&&parsed.hasHome?'Auto + Home':{Home:'Home',Condo:'Home',Renters:'Renters',Auto:'Auto'}[kind],want=PRESETS[pk];
   const isPreset=Object.values(PRESETS).some(isRowsOf);
   if(want&&isPreset&&!isRowsOf(want)){
    S.rows=mkRows(want);for(const o of S.tiers){o.vals={};if(o!==t&&o.lines)autofill(o,o.lines)}}
-  if(kind&&!S.touched.policyType&&(!S.policyType.trim()||Object.keys(PRESETS).includes(S.policyType)||S.policyType==='Homeowners'))S.policyType=kind==='Home'?'Homeowners':kind;
+  if(!S.touched.policyType&&(parsed.hasAuto&&parsed.hasHome||kind)&&(!S.policyType.trim()||Object.keys(PRESETS).includes(S.policyType)||S.policyType==='Homeowners'))S.policyType=parsed.hasAuto&&parsed.hasHome?'Auto + Home':kind==='Home'?'Homeowners':kind;
   autofill(t,lines);
   const found=Object.keys(t.auto).length;
   msg.textContent=found?`${f.name}: filled ${found} field${found>1?'s':''} for ${t.name}. Check them against the quote.`:`${f.name}: couldn't read figures from this quote, so type them in. The original pages will still be attached.`;
@@ -439,10 +480,13 @@ async function build(){
  const tintRow=(top,h)=>{if(rec>=0)page.drawRectangle({x:M+labW+rec*colW,y:top-h,width:colW,height:h,color:tint})};
 
  // ---- data
+ const blankV=v=>!String(v||'').trim()||/^(not included|not selected)$/i.test(String(v).trim());
+ const liveIdx=T.map((t,i)=>(t.bytes||String(t.premium||'').trim()||String(t.homePrem||'').trim()||Object.values(t.vals).some(v=>!blankV(v)))?i:-1).filter(i=>i>=0);
+ const useIdx=liveIdx.length?liveIdx:T.map((_,i)=>i);
  const vals=r=>T.map(t=>clean(String(t.vals[r.id]||'').trim()));
- let rows=S.rows.map(r=>r.sec?{sec:true,label:clean(r.label)}:{label:clean(r.label),vals:vals(r)}).filter(r=>r.sec||r.vals.some(Boolean));
+ let rows=S.rows.map(r=>r.sec?{sec:true,label:clean(r.label)}:{label:clean(r.label),vals:vals(r)}).filter(r=>r.sec||r.vals.some(v=>!blankV(v)));
  rows=rows.filter((r,i)=>!r.sec||(rows[i+1]&&!rows[i+1].sec));
- const same=r=>new Set(r.vals.map(v=>v.toLowerCase())).size===1;
+ const same=r=>{const v=useIdx.map(i=>r.vals[i]||'');return new Set(v.map(x=>x.toLowerCase())).size<=1};
  let discLine='';const di=rows.findIndex(r=>!r.sec&&/^discounts?( applied)?$/i.test(r.label));
  if(di>=0&&same(rows[di])){discLine=rows[di].vals[0];rows.splice(di,1);rows=rows.filter((r,i)=>!r.sec||(rows[i+1]&&!rows[i+1].sec))}
  const diffRows=nT>1?rows.filter(r=>!r.sec&&!same(r)):[];
@@ -488,7 +532,26 @@ async function build(){
  const ensure=(h,opts=true)=>{if(y-h<M+32)newPage(false,opts)};
  newPage(true);
 
- // ---- price block
+ // ---- price block. A bundled quote shows auto and home as two premiums on the same option.
+ const moLab=m=>String(m||'').match(/(\d+)/)?.[1];
+ if(T.some(t=>t.homePrem)){
+  const row=(label,textOf,bold)=>{
+   if(!T.some(t=>textOf(t)))return;
+   const h=bold?22:15.5;tintRow(y,h);if(!bold)hline(y);
+   page.drawText(label,{x:M+6,y:y-(bold?15:11),size:bold?10:8.6,font:bold?B:F,color:bold?ink:mut});
+   T.forEach((t,i)=>{const v=textOf(t)||'-';ctr(v,bold?B:F,fit(v,bold?B:F,bold?12:8,colW-8),cx(i),y-(bold?15:11),v==='-'?mut:ink)});
+   y-=h;
+  };
+  const withTerm=(t,amt,term)=>amt?money(amt)+(moLab(term)?' '+moLab(term)+' mo':''):'';
+  row('Auto premium',t=>withTerm(t,t.premium,t.term),true);
+  row('Home premium',t=>withTerm(t,t.homePrem,t.homeTerm),true);
+  const pair=(t,a,b)=>[t[a],t[b]].filter(Boolean).map(money).join(' · ');
+  row('Monthly',t=>pair(t,'monthly','homeMonthly'));
+  row('Down payment',t=>pair(t,'down','homeDown'));
+  row('Pay in full',t=>pair(t,'full','homeFull'));
+  row('Escrow',t=>t.escrow?money(t.escrow):'');
+  hline(y,navy,.9);y-=2;
+ }else{
  const terms=new Set(T.map(t=>t.term)),term=terms.size===1?[...terms][0]:'';
  const tl={'12-month':'Annual premium','6-month':'6-month premium','Monthly':'Monthly premium'}[term]||'Total premium';
  {const h=27;tintRow(y,h);page.drawText(tl,{x:M+6,y:y-18,size:10,font:B,color:ink});
@@ -498,6 +561,7 @@ async function build(){
  pl.forEach(([l,k,suf])=>{const h=14.5;tintRow(y,h);hline(y);page.drawText(l,{x:M+6,y:y-10.5,size:9,font:F,color:mut});
   T.forEach((t,i)=>{const v=t[k]?money(t[k])+suf:'-';ctr(v,F,fit(v,F,9.2,colW-8),cx(i),y-10.5,ink)});y-=h});
  hline(y,navy,.9);y-=2;
+ }
 
  // ---- coverage rows
  let anyDiff=false;const fs=9.2,lh=11;
@@ -516,7 +580,7 @@ async function build(){
  y-=13;
 
  // ---- under the table
- if(discLine){const pre='Discounts applied to every option: ';const dl=wrap(discLine,F,9,W-2*M-B.widthOfTextAtSize(pre,9));ensure(dl.length*12+4);
+ if(discLine){const pre=useIdx.length>1?'Discounts applied to every option: ':'Discounts applied: ';const dl=wrap(discLine,F,9,W-2*M-B.widthOfTextAtSize(pre,9));ensure(dl.length*12+4);
   page.drawText(pre,{x:M,y,size:9,font:B,color:ink});dl.forEach((l,k)=>page.drawText(l,{x:M+B.widthOfTextAtSize(pre,9),y:y-k*12,size:9,font:F,color:ink}));y-=dl.length*12+4}
  const att=S.attachMode==='none'?[]:T.filter(t=>t.bytes).map(t=>({t,idx:S.attachMode==='cov'&&t.covPages&&t.covPages.length?t.covPages:[...Array(t.pages).keys()]}));
  let attTxt='';if(att.length){let p=summary.length+1;attTxt='Original quotes: '+att.map(({t,idx})=>{const k=idx.length;const s=`${clean(t.name)} p.${p}${k>1?'-'+(p+k-1):''}`;p+=k;return s}).join(', ')}
