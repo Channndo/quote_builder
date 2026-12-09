@@ -17,19 +17,19 @@ Everything runs in the browser. Quote PDFs are never uploaded anywhere.
 
 - Customer name, mailing address, insured property (or vehicles), proposal date
 - Total premium, pay in full, escrow, monthly payment, down payment
-- Every coverage limit and deductible, wind/hail and all-perils deductibles (with % of dwelling), discounts, roadside pricing
-- Auto, homeowners, and bundled auto + home proposals, including roadside. A bundle stays one option: auto and home premiums on the same comparison, still one page.
+- Every coverage limit and deductible, wind/hail and all-perils deductibles (with % of dwelling), and discounts
+- Whether the file is auto only, home only, or a bundle. A heading is used when the page has one. Otherwise the amounts decide: split limits are auto, and a dwelling-sized limit with the usual companion amounts (or a deductible that is a percent of it) is home. A bundle stays one option, with both premiums on the same one-page comparison. Roadside is left off until it has its own page.
 
 ## The PDF it makes
 
 - Agency letterhead (logo, name, address, office phone) on the left, producer name and phone on the right
 - Prepared-for box with customer, insured property, policy type and date
-- One column per option. Rows that are the same across all options are printed once, and rows that differ are bold with an orange marker.
-- Optionally attaches the original Allstate coverage pages behind the summary
+- One column per option. A coverage that matches on every option is still printed in each column. Rows that differ are bold with an orange marker.
+- The download is the one-page comparison. Original quote pages are attached only if you choose that.
 
 ## Settings
 
-Under **Your agency details** each producer sets their own name, phone, email, logo and disclaimer. These are saved in that browser only (localStorage).
+The Producer menu sets the name, direct phone, office address, and office phone on the letterhead. Chandler Hill and Alonso Contreras are listed. Under **Your agency details** each producer can also set an email, logo, and disclaimer. These are saved in that browser only (localStorage).
 
 ## Host on GitHub Pages
 
