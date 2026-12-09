@@ -1,6 +1,6 @@
 # Quote Options Builder
 
-Turns downloaded Allstate quote proposals (ePDFs) into one clean, customer-ready comparison PDF with Gold / Silver / Bronze options. Diamond, Platinum, Basic, and Barebones are optional columns: pick one from Add an option. They are not on the sheet until you add them, and they always land in that order around Gold, Silver, and Bronze.
+Turns downloaded Allstate quote proposals (ePDFs) into one clean, customer-ready comparison PDF with Gold / Silver / Bronze options. Diamond, Platinum, Basic, and Barebones are optional columns. Add an option opens on Platinum, so Add puts that column on the sheet without an extra choice. They are not on the sheet until you add them, and they always land in that order around Gold, Silver, and Bronze.
 
 Everything runs in the browser. Quote PDFs are never uploaded anywhere.
 

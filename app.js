@@ -94,7 +94,7 @@ function renderAll(){renderTiers();renderCov();{const lp=$('#logoPrev');if(lp){l
  const pk=$('#producerPick');if(pk){if(pk.options.length!==PRODUCERS.length)pk.innerHTML=PRODUCERS.map(p=>`<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('');pk.value=PRODUCERS.some(p=>p.name===S.producer)?S.producer:PRODUCERS[0].name}
  const left=OPTIONAL.filter(o=>!S.tiers.some(t=>t.name===o[0]));
  const box=$('#addOpt');if(box)box.hidden=!left.length;
- const op=$('#optPick');if(op){const prev=op.value;op.innerHTML=left.map(o=>`<option>${esc(o[0])}</option>`).join('');if(left.some(o=>o[0]===prev))op.value=prev}
+ const op=$('#optPick');if(op){const keep=op.dataset.picked==='1'?op.value:'Platinum';op.innerHTML=left.map(o=>`<option>${esc(o[0])}</option>`).join('');op.value=left.some(o=>o[0]===keep)?keep:(left[0]?left[0][0]:'')}
  const open=S.tiers.findIndex(t=>!t.fileName&&!String(t.premium||'').trim()&&!Object.values(t.vals).some(v=>String(v||'').trim()));
  for(const ct of document.querySelectorAll('#captureTier,#pasteTier')){const prev=ct.value;ct.innerHTML=S.tiers.map((t,i)=>`<option value="${i}">${esc(t.name)}</option>`).join('');
   ct.value=(prev!==''&&S.tiers[+prev])?prev:String(open<0?0:open)}
@@ -711,6 +711,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='rUp')mv(S.rows,r,r-1);
  savePrefs();renderAll();schedule();});
 $('#producerPick').addEventListener('change',e=>applyProducer(e.target.value));
+$('#optPick').addEventListener('change',e=>{e.target.dataset.picked='1'});
 $('#preset').addEventListener('change',e=>{const p=PRESETS[e.target.value];if(!p)return;
  S.rows=mkRows(p);S.policyType=e.target.value;
  for(const t of S.tiers){t.vals={};if(t.lines)autofill(t,t.lines);else t.auto={}}
