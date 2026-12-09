@@ -1,6 +1,6 @@
 # Quote Options Builder
 
-Turns downloaded Allstate quote proposals (ePDFs) into one clean, customer-ready comparison PDF with Gold / Silver / Bronze options (Platinum is added automatically when you load 4 quotes).
+Turns downloaded Allstate quote proposals (ePDFs) into one clean, customer-ready comparison PDF with Gold / Silver / Bronze options. Platinum and Basic are optional columns: pick one from Add an option. They are not on the sheet until you add them.
 
 Everything runs in the browser. Quote PDFs are never uploaded anywhere.
 
@@ -27,7 +27,7 @@ On a computer where Chrome lets you install an unpacked extension, the same form
 - Customer name, mailing address, insured property (or vehicles), proposal date
 - Total premium, pay in full, escrow, monthly payment, down payment
 - Every coverage limit and deductible, wind/hail and all-perils deductibles (with % of dwelling), and discounts
-- Whether the file is auto only, home only, or a bundle. A heading is used when the page has one. Otherwise the amounts decide: split limits are auto, and a dwelling-sized limit with the usual companion amounts (or a deductible that is a percent of it) is home. A bundle stays one option, with both premiums on the same one-page comparison. Roadside is left off until it has its own page.
+- Whether the file is auto only, home only, or a bundle. A heading is used when the page has one. Otherwise the amounts decide: split limits are auto, and a dwelling-sized limit with the usual companion amounts (or a deductible that is a percent of it) is home. A bundle stays one option. Auto and home each keep their full coverage list, and that breakdown stays on the one comparison page. Roadside is left off until it has its own page.
 
 ## The PDF it makes
 

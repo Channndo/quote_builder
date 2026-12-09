@@ -84,6 +84,7 @@ body.ext .top h1{font-size:22px}
 body.ext .pv{position:static}
 body.ext .pages{min-height:240px;max-height:70vh}
 body.ext #captureBar{display:flex}
+#addOpt[hidden]{display:none}
 </style>
 <main class="wrap">
 <div>
@@ -107,7 +108,11 @@ body.ext #captureBar{display:flex}
       <button type="button" class="pri" id="captureBtn">Capture this tab</button>
     </div>
     <div class="tiers" id="tiers"></div>
-    <div class="tools" style="margin-top:12px"><button type="button" data-act="addTier">+ Add option</button></div>
+    <div class="tools" id="addOpt" style="margin-top:12px">
+      <label class="f" style="flex-direction:row;align-items:center;gap:8px">Add an option
+        <select id="optPick" style="width:auto" aria-label="Platinum or Basic"><option>Platinum</option><option>Basic</option></select></label>
+      <button type="button" data-act="addTier">Add</button>
+    </div>
     <p class="key"><i></i>Filled in from the quote text. Check these before sending.</p>
   </section>
 
